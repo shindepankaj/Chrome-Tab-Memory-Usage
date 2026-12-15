@@ -54,6 +54,7 @@ A lightweight **Manifest V3** Chrome extension for **Google Chrome** (and Chromi
 | `tabs` | Lists open tabs in the active window along with their titles, URLs, and discarded status, and detects tab activation or title updates. |
 | `scripting` | Evaluates `performance.memory.usedJSHeapSize` inside open web tabs and updates `document.title` with the `[XX MB]` memory prefix. |
 | `alarms` | Wakes the Manifest V3 background service worker once per minute to refresh `[XX MB]` tab-title prefixes across open tabs. |
+| `storage` | Saves a single local setting (`titlePrefixEnabled`, a true/false value) so your "Show memory in tab titles" choice is remembered. No tab, URL or memory data is stored. |
 | `<all_urls>` | Allows the popup and background service worker to read heap usage and update tab titles across any open `http://` or `https://` website. |
 
 ---
