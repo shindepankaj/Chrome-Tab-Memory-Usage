@@ -1,0 +1,108 @@
+name: Track Repo Traffic & Release Downloads
+
+on:
+  schedule:
+    - cron: '0 0 * * *' # Runs daily at 00:00 UTC (05:30 AM IST)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  track-traffic:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch traffic, clones, and release download stats
+        id: stats
+        env:
+          GH_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir -p traffic-logs
+          LOG_FILE="traffic-logs/history.md"
+
+          if [ ! -f "$LOG_FILE" ]; then
+            cat << 'EOF' > "$LOG_FILE"
+# Repository Traffic & Release Downloads Log
+
+| Date (UTC) | Total Views | Unique Views | Total Clones | Unique Clones | Total Release Downloads |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+EOF
+          fi
+
+          DATE_UTC=$(date -u +"%Y-%m-%d")
+
+          VIEWS_JSON=$(gh api "repos/$REPO/traffic/views")
+          CLONES_JSON=$(gh api "repos/$REPO/traffic/clones")
+          RELEASES_JSON=$(gh api "repos/$REPO/releases" --paginate)
+
+          TOTAL_VIEWS=$(echo "$VIEWS_JSON" | jq -r '.count // 0')
+          UNIQUE_VIEWS=$(echo "$VIEWS_JSON" | jq -r '.uniques // 0')
+          TOTAL_CLONES=$(echo "$CLONES_JSON" | jq -r '.count // 0')
+          UNIQUE_CLONES=$(echo "$CLONES_JSON" | jq -r '.uniques // 0')
+          TOTAL_DOWNLOADS=$(echo "$RELEASES_JSON" | jq -r '[.[].assets[].download_count] | add // 0')
+
+          RELEASE_BREAKDOWN=$(echo "$RELEASES_JSON" | jq -r '
+            if length == 0 then
+              "No releases published yet."
+            else
+              .[] | "- **\(.tag_name)**: " + (
+                if (.assets | length) == 0 then "0 downloads (no assets)"
+                else ([.assets[] | "\(.name): \(.download_count)"] | join(", "))
+                end
+              )
+            end
+          ')
+
+          echo "| $DATE_UTC | $TOTAL_VIEWS | $UNIQUE_VIEWS | $TOTAL_CLONES | $UNIQUE_CLONES | $TOTAL_DOWNLOADS |" >> "$LOG_FILE"
+
+          {
+            echo "date_utc=$DATE_UTC"
+            echo "total_views=$TOTAL_VIEWS"
+            echo "unique_views=$UNIQUE_VIEWS"
+            echo "total_clones=$TOTAL_CLONES"
+            echo "unique_clones=$UNIQUE_CLONES"
+            echo "total_downloads=$TOTAL_DOWNLOADS"
+            echo "breakdown<<EOF"
+            echo "$RELEASE_BREAKDOWN"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Commit updated traffic log
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add traffic-logs/history.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(traffic): log daily stats for ${{ steps.stats.outputs.date_utc }}"
+            git push
+          fi
+
+      - name: Send daily email summary
+        if: env.MAIL_USERNAME != '' && env.MAIL_PASSWORD != ''
+        env:
+          MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
+          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          subject: "[${{ github.repository }}] Daily Traffic & Downloads (${{ steps.stats.outputs.date_utc }})"
+          to: ${{ secrets.MAIL_TO || secrets.MAIL_USERNAME }}
+          from: "GitHub Traffic Tracker <${{ secrets.MAIL_USERNAME }}>"
+          body: |
+            Daily GitHub repository metrics for ${{ github.repository }} (${{ steps.stats.outputs.date_utc }} UTC):
+
+            - Views (14-day rolling): ${{ steps.stats.outputs.total_views }} total (${{ steps.stats.outputs.unique_views }} unique)
+            - Clones (14-day rolling): ${{ steps.stats.outputs.total_clones }} total (${{ steps.stats.outputs.unique_clones }} unique)
+            - Cumulative Release Downloads: ${{ steps.stats.outputs.total_downloads }}
+
+            Release Asset Breakdown:
+            ${{ steps.stats.outputs.breakdown }}
