@@ -1,7 +1,6 @@
 {
   "manifest_version": 3,
   "name": "Tab Memory Monitor",
-  "version": "1.3.0",
   "description": "Displays live JavaScript heap memory usage in the popup and directly inside each tab title.",
   "permissions": [
     "tabs",
