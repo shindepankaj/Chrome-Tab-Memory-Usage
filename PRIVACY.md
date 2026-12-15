@@ -1,19 +1,20 @@
-# Privacy Policy — Tab Memory Monitor (Exact OS RAM)
+# Privacy Policy — Tab Memory Monitor
 
 **Last Updated:** December 2026
 
 ## Overview
 
-**Tab Memory Monitor (Exact OS RAM)** is designed with a strict local-only architecture. The extension does not collect, store, transmit, or sell any user data, browsing history, or system telemetry.
+**Tab Memory Monitor** is designed with a strict local-only architecture. The extension does not collect, store, transmit, or sell any user data, browsing history, page contents, or system telemetry.
 
 ## Data Accessed and How It Is Used
 
-To display live memory usage in the extension popup, the extension reads the following data locally on your device:
+To display live JavaScript heap usage in the extension popup, the extension reads the following data locally on your device:
 
 1. **Open Tab Metadata (`tabs` permission):**
    - Reads the IDs, titles, URLs, and discarded status of tabs in your current browser window solely to render the list inside the popup UI.
-2. **Renderer Process Memory (`processes` permission):**
-   - Maps each open tab to its Chromium process ID and reads private memory allocation (`privateMemory`) to display per-tab and total window RAM usage.
+2. **JavaScript Heap Memory (`scripting` & `<all_urls>` permissions):**
+   - Executes a minimal read-only snippet (`performance.memory.usedJSHeapSize`) inside open `http://` and `https://` tabs while the popup is open to retrieve V8 JavaScript heap size in bytes.
+   - Does **not** read, modify, or scrape page DOM content, form inputs, cookies, or network traffic.
 
 ## Data Storage & Retention
 

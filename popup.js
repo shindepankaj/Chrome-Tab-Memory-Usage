@@ -9,76 +9,49 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
-async function renderProcesses(processes) {
+async function scanTabs() {
   const tabs = await chrome.tabs.query({ currentWindow: true });
 
-  const tabProcessEntries = await Promise.all(
+  const results = await Promise.all(
     tabs.map(async (tab) => {
-      if (tab.discarded) return { tab, processId: null };
+      if (!tab.url || !tab.url.startsWith('http') || tab.discarded) {
+        return { tab, mb: null, status: tab.discarded ? 'Suspended' : 'N/A' };
+      }
       try {
-        const processId = await chrome.processes.getProcessIdForTab(tab.id);
-        return { tab, processId };
+        const [{ result }] = await chrome.scripting.executeScript({
+          target: { tabId: tab.id },
+          func: () => (performance.memory ? performance.memory.usedJSHeapSize : null)
+        });
+        const mb = result ? +(result / (1024 * 1024)).toFixed(1) : null;
+        return { tab, mb, status: 'N/A' };
       } catch {
-        return { tab, processId: null };
+        return { tab, mb: null, status: 'Restricted' };
       }
     })
   );
 
-  const tabsPerProcess = {};
-  for (const { processId } of tabProcessEntries) {
-    if (processId !== null) {
-      tabsPerProcess[processId] = (tabsPerProcess[processId] || 0) + 1;
-    }
-  }
-
-  const results = tabProcessEntries.map(({ tab, processId }) => {
-    const proc = processId !== null ? processes[processId] : null;
-    const mb =
-      proc && typeof proc.privateMemory === 'number'
-        ? +(proc.privateMemory / (1024 * 1024)).toFixed(1)
-        : null;
-    const sharedCount = processId !== null ? tabsPerProcess[processId] : 1;
-    return { tab, processId, mb, sharedCount };
-  });
-
   results.sort((a, b) => (b.mb ?? -1) - (a.mb ?? -1));
 
-  const countedProcesses = new Set();
-  let totalUniqueMB = 0;
+  let totalMB = 0;
   let html = '';
 
-  for (const { tab, processId, mb, sharedCount } of results) {
-    if (mb !== null && processId !== null && !countedProcesses.has(processId)) {
-      totalUniqueMB += mb;
-      countedProcesses.add(processId);
-    }
-
+  for (const { tab, mb, status } of results) {
+    if (mb !== null) totalMB += mb;
     const title = escapeHtml(tab.title || tab.url || 'Untitled');
-    const sharedBadge =
-      sharedCount > 1
-        ? `<span class="shared" title="Shared across ${sharedCount} same-site tabs"> (÷${sharedCount})</span>`
-        : '';
 
     html += `
       <div class="tab-item">
         <span class="title" title="${title}">${title}</span>
         <span class="mem ${mb === null ? 'na' : ''}">
-          ${mb !== null ? `${mb} MB${sharedBadge}` : 'Suspended'}
+          ${mb !== null ? `${mb} MB` : status}
         </span>
       </div>
     `;
   }
 
   listEl.innerHTML = html;
-  totalEl.textContent = `${totalUniqueMB.toFixed(1)} MB`;
+  totalEl.textContent = `${totalMB.toFixed(1)} MB`;
 }
 
-if (!chrome.processes) {
-  listEl.innerHTML = `<div class="error"><code>chrome.processes</code> is unavailable. Load this extension in <strong>Chrome Dev</strong> or <strong>Chrome Canary</strong>.</div>`;
-} else {
-  chrome.processes.getProcessInfo([], true).then(renderProcesses);
-
-  chrome.processes.onUpdatedWithMemory.addListener((processes) => {
-    renderProcesses(processes);
-  });
-}
+scanTabs();
+setInterval(scanTabs, 1000);
