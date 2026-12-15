@@ -1,4 +1,4 @@
-name: Track Repo Traffic & Release Downloads
+name: Track Repo Traffic
 
 on:
   schedule:
