@@ -57,10 +57,11 @@ jobs:
           cp manifest.json popup.html dist/
           cp icons/*.png dist/icons/
           terser popup.js --compress --mangle -o dist/popup.js
+          terser background.js --compress --mangle -o dist/background.js
 
       - name: Verify build output
         run: |
-          for file in dist/manifest.json dist/popup.html dist/popup.js dist/icons/icon16.png dist/icons/icon48.png dist/icons/icon128.png; do
+          for file in dist/manifest.json dist/popup.html dist/popup.js dist/background.js dist/icons/icon16.png dist/icons/icon48.png dist/icons/icon128.png; do
             if [ ! -s "$file" ]; then
               echo "Missing or empty required asset: $file"
               exit 1

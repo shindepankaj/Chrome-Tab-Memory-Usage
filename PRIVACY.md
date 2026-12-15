@@ -8,18 +8,20 @@
 
 ## Data Accessed and How It Is Used
 
-To display live JavaScript heap usage in the extension popup, the extension reads the following data locally on your device:
+To display live JavaScript heap usage in the extension popup and tab titles, the extension accesses the following data locally on your device:
 
 1. **Open Tab Metadata (`tabs` permission):**
-   - Reads the IDs, titles, URLs, and discarded status of tabs in your current browser window solely to render the list inside the popup UI.
-2. **JavaScript Heap Memory (`scripting` & `<all_urls>` permissions):**
-   - Executes a minimal read-only snippet (`performance.memory.usedJSHeapSize`) inside open `http://` and `https://` tabs while the popup is open to retrieve V8 JavaScript heap size in bytes.
-   - Does **not** read, modify, or scrape page DOM content, form inputs, cookies, or network traffic.
+   - Reads the IDs, titles, URLs, and discarded status of open tabs to render the popup list and trigger tab-title updates when tabs finish loading or become active.
+2. **JavaScript Heap Memory & Tab Title Prefix (`scripting` & `<all_urls>` permissions):**
+   - Executes a minimal read-only snippet (`performance.memory.usedJSHeapSize`) inside open `http://` and `https://` tabs to retrieve V8 JavaScript heap size in bytes and prepends `[XX MB]` to `document.title` locally in your browser.
+   - Does **not** read, scrape, or alter page body content, form inputs, cookies, or network traffic.
+3. **Periodic Background Scheduling (`alarms` permission):**
+   - Uses `chrome.alarms` solely to wake the local background service worker once per minute so open tab titles stay updated with current memory usage.
 
 ## Data Storage & Retention
 
 - **No Persistent Storage:** The extension does not write data to `chrome.storage`, `localStorage`, cookies, or IndexedDB.
-- **Ephemeral Execution:** All memory and tab calculations happen exclusively in volatile memory while the popup window is open and are immediately discarded when the popup closes.
+- **Ephemeral Execution:** All memory readings and tab-title prefixes exist only in volatile memory for the lifetime of the open tab or popup session and are never logged to disk.
 
 ## Third-Party Sharing & Network Requests
 

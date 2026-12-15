@@ -3,16 +3,16 @@
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-blue)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 
-A lightweight **Manifest V3** Chrome extension for **Google Chrome** (and Chromium-based browsers) that displays real-time JavaScript heap memory usage (`usedJSHeapSize`) for every open tab in your current window.
+A lightweight **Manifest V3** Chrome extension for **Google Chrome** (and Chromium-based browsers) that displays real-time JavaScript heap memory usage (`usedJSHeapSize`) in both a toolbar popup and directly inside every browser tab's title (e.g., `[42 MB] Page Title`).
 
 ---
 
 ## Features
 
+- **Tab-Title Memory Prefix (`[42 MB] Page Title`):** A background service worker (`background.js`) prepends each tab's current JavaScript heap usage directly to its browser tab title, updating on page load, tab switch, and via a periodic 1-minute `chrome.alarms` schedule.
+- **Live Popup Breakdown:** Click the extension icon to view all open tabs in the current window sorted from highest to lowest memory consumption, refreshed every second while the popup is open.
 - **Chrome Stable Compatible:** Uses `chrome.scripting` and `performance.memory.usedJSHeapSize` so it works out of the box on standard Chrome releases without requiring Chrome Dev or Canary.
-- **Live 1-Second Updates:** Automatically refreshes tab memory readings every second while the popup is open, with zero background polling when closed.
-- **Sorted by Memory Usage:** Ranks open tabs from highest to lowest memory consumption along with a live window total.
-- **Suspended & Restricted Tab Handling:** Cleanly labels discarded/suspended tabs and browser-protected pages (`chrome://`, Chrome Web Store) without throwing errors.
+- **Suspended & Restricted Tab Handling:** Cleanly labels discarded/suspended tabs and skips browser-protected pages (`chrome://`, Chrome Web Store) without errors.
 
 ---
 
@@ -20,12 +20,16 @@ A lightweight **Manifest V3** Chrome extension for **Google Chrome** (and Chromi
 
 ```text
 ├── manifest.json
+├── background.js
 ├── popup.html
 ├── popup.js
 ├── icons/
 │   ├── icon16.png
 │   ├── icon48.png
 │   └── icon128.png
+├── .github/
+│   └── workflows/
+│       └── release.yml
 ├── README.md
 ├── PRIVACY.md
 └── LICENSE
@@ -47,9 +51,10 @@ A lightweight **Manifest V3** Chrome extension for **Google Chrome** (and Chromi
 
 | Permission | Purpose |
 | :--- | :--- |
-| `tabs` | Lists open tabs in the active window along with their titles, URLs, and discarded status. |
-| `scripting` | Evaluates `performance.memory.usedJSHeapSize` inside open web tabs to measure V8 JavaScript heap usage. |
-| `<all_urls>` | Allows the extension popup to query JavaScript heap usage across any open `http://` or `https://` website. |
+| `tabs` | Lists open tabs in the active window along with their titles, URLs, and discarded status, and detects tab activation or title updates. |
+| `scripting` | Evaluates `performance.memory.usedJSHeapSize` inside open web tabs and updates `document.title` with the `[XX MB]` memory prefix. |
+| `alarms` | Wakes the Manifest V3 background service worker once per minute to refresh `[XX MB]` tab-title prefixes across open tabs. |
+| `<all_urls>` | Allows the popup and background service worker to read heap usage and update tab titles across any open `http://` or `https://` website. |
 
 ---
 
@@ -61,7 +66,7 @@ Standard Chrome Stable extensions cannot access OS-level renderer process RAM (`
 
 ## Privacy
 
-All memory and tab data is read locally in memory while the popup is open and is never stored, logged, or transmitted externally. See [PRIVACY.md](PRIVACY.md) for full details.
+All memory and tab data is read and applied locally in your browser and is never stored, logged, or transmitted externally. See [PRIVACY.md](PRIVACY.md) for full details.
 
 ---
 
