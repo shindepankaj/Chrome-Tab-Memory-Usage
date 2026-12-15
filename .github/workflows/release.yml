@@ -14,7 +14,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: main
 
@@ -44,10 +44,10 @@ jobs:
       - name: Commit synced manifest.json to main
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
           git add manifest.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore(release): sync manifest.json version to ${{ steps.version.outputs.clean }}"
+            git commit -m "chore(release): sync manifest.json version to ${{ steps.version.outputs.clean }} [skip ci]"
             git push origin HEAD:main
           fi
 
@@ -74,7 +74,7 @@ jobs:
           zip -r "../tab-memory-monitor-${{ steps.version.outputs.tag }}.zip" .
 
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.version.outputs.tag }}
           name: "Release ${{ steps.version.outputs.tag }}"
