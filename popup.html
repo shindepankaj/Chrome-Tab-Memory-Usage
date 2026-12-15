@@ -15,12 +15,16 @@
     .tab-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; margin: 0 -8px; border-bottom: 1px solid #eee; border-radius: 4px; font-size: 12px; }
     .tab-item.high-load { background-color: #fce8e6; border-bottom-color: #f6aea9; }
     .tab-item.med-load { background-color: #fef7e0; border-bottom-color: #fde293; }
-    .title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 225px; }
+    .title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
     .tab-item.high-load .title { color: #a50e0e; font-weight: 500; }
     .mem { font-weight: 600; color: #1a73e8; flex-shrink: 0; margin-left: 8px; padding: 2px 6px; border-radius: 4px; font-variant-numeric: tabular-nums; }
     .mem.high { color: #c5221f; background: #fad2cf; }
     .mem.med { color: #b06000; background: #feefc3; }
     .na { color: #888; font-weight: normal; background: none; }
+    .right { display: flex; align-items: center; flex-shrink: 0; }
+    .discard-btn { font: inherit; font-size: 11px; padding: 2px 8px; border: 1px solid #dadce0; border-radius: 4px; background: #fff; color: #3c4043; cursor: pointer; }
+    .discard-btn:hover { background: #f1f3f4; border-color: #bdc1c6; }
+    .discard-btn:disabled { opacity: 0.6; cursor: default; }
   </style>
 </head>
 <body>

@@ -11,6 +11,8 @@ A lightweight **Manifest V3** Chrome extension for **Google Chrome** (and Chromi
 
 - **Tab-Title Memory Prefix (`[42 MB] Page Title`):** A background service worker (`background.js`) prepends each tab's current JavaScript heap usage directly to its browser tab title, updating on page load, tab switch, and via a periodic 1-minute `chrome.alarms` schedule.
 - **Live Popup Breakdown:** Click the extension icon to view all open tabs in the current window sorted from highest to lowest memory consumption, refreshed every second while the popup is open.
+- **One-Click Suspend for Heavy Tabs:** Tabs using 100 MB or more of JS heap get a **Suspend** button in the popup. Clicking it discards the tab to free its memory (it reloads when you return to it). The active tab and tabs playing audio are skipped.
+- **High-Load Highlighting:** Popup rows turn amber at 100 MB and red at 250 MB, and tab-title prefixes show a 🟡 or 🔴 marker at the same thresholds.
 - **Chrome Stable Compatible:** Uses `chrome.scripting` and `performance.memory.usedJSHeapSize` so it works out of the box on standard Chrome releases without requiring Chrome Dev or Canary.
 - **Suspended & Restricted Tab Handling:** Cleanly labels discarded/suspended tabs and skips browser-protected pages (`chrome://`, Chrome Web Store) without errors.
 
@@ -29,7 +31,8 @@ A lightweight **Manifest V3** Chrome extension for **Google Chrome** (and Chromi
 │   └── icon128.png
 ├── .github/
 │   └── workflows/
-│       └── release.yml
+│       ├── release.yml
+│       └── traffic.yml
 ├── README.md
 ├── PRIVACY.md
 └── LICENSE
@@ -44,6 +47,7 @@ A lightweight **Manifest V3** Chrome extension for **Google Chrome** (and Chromi
 3. Enable **Developer mode** using the toggle in the top-right corner.
 4. Click **Load unpacked** and select the folder containing `manifest.json`.
 5. Pin **Tab Memory Monitor** to your toolbar and click its icon to inspect live tab memory usage.
+6. In the popup, use the **Suspend** button next to a heavy tab to free its memory, and the toggle to turn tab-title prefixes on or off.
 
 ---
 

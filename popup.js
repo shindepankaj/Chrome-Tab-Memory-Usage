@@ -61,19 +61,56 @@ async function scanTabs() {
     const title = escapeHtml(tab.title || tab.url || 'Untitled');
     const { rowClass, badgeClass } = getLoadClasses(mb);
 
+    // Offer to suspend heavy tabs. The active tab and tabs playing audio are skipped
+    // because Chrome cannot discard the former and discarding the latter cuts the sound.
+    const canDiscard = mb !== null && mb >= MED_THRESHOLD_MB && !tab.active && !tab.audible && !tab.discarded;
+    const discardBtn = canDiscard
+      ? `<button class="discard-btn" data-tab-id="${tab.id}" title="Suspend this tab to free memory">Suspend</button>`
+      : '';
+
     html += `
       <div class="tab-item ${rowClass}">
         <span class="title" title="${title}">${title}</span>
-        <span class="mem ${badgeClass}">
-          ${mb !== null ? `${mb} MB` : status}
+        <span class="right">
+          ${discardBtn}
+          <span class="mem ${badgeClass}">
+            ${mb !== null ? `${mb} MB` : status}
+          </span>
         </span>
       </div>
     `;
   }
 
+  // Don't rebuild the list while the pointer is on a button, or the click would be lost.
+  if (hoveringButton) return;
+
   listEl.innerHTML = html;
   totalEl.textContent = `${totalMB.toFixed(1)} MB`;
 }
+
+let hoveringButton = false;
+
+listEl.addEventListener('mouseover', (e) => {
+  if (e.target.closest('.discard-btn')) hoveringButton = true;
+});
+
+listEl.addEventListener('mouseout', (e) => {
+  if (e.target.closest('.discard-btn')) hoveringButton = false;
+});
+
+listEl.addEventListener('click', async (e) => {
+  const btn = e.target.closest('.discard-btn');
+  if (!btn) return;
+  btn.disabled = true;
+  btn.textContent = '…';
+  hoveringButton = false;
+  try {
+    await chrome.tabs.discard(Number(btn.dataset.tabId));
+  } catch {
+    // Tab may have closed or become non-discardable
+  }
+  scanTabs();
+});
 
 scanTabs();
 setInterval(scanTabs, 1000);
