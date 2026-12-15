@@ -1,7 +1,11 @@
 # Tab Memory Monitor
 
-![Manifest V3](https://img.shields.io/badge/Manifest-V3-blue)
-![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
+[![Release](https://img.shields.io/github/v/release/shindepankaj/Chrome-Tab-Memory-Usage?logo=github)](https://github.com/shindepankaj/Chrome-Tab-Memory-Usage/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/shindepankaj/Chrome-Tab-Memory-Usage/total?logo=github&label=downloads)](https://github.com/shindepankaj/Chrome-Tab-Memory-Usage/releases)
+[![Stars](https://img.shields.io/github/stars/shindepankaj/Chrome-Tab-Memory-Usage?style=flat&logo=github)](https://github.com/shindepankaj/Chrome-Tab-Memory-Usage/stargazers)
+![Manifest V3](https://img.shields.io/badge/Manifest-V3-blue?logo=googlechrome&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 
 A lightweight **Manifest V3** Chrome extension for **Google Chrome** (and Chromium-based browsers) that displays real-time JavaScript heap memory usage (`usedJSHeapSize`) in both a toolbar popup and directly inside every browser tab's title (e.g., `[42 MB] Page Title`).
 
