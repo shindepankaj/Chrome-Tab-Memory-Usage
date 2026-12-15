@@ -26,12 +26,12 @@ jobs:
           LOG_FILE="traffic-logs/history.md"
 
           if [ ! -f "$LOG_FILE" ]; then
-            cat << 'EOF' > "$LOG_FILE"
-# Repository Traffic & Release Downloads Log
-
-| Date (UTC) | Total Views | Unique Views | Total Clones | Unique Clones | Total Release Downloads |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-EOF
+            {
+              echo "# Repository Traffic & Release Downloads Log"
+              echo ""
+              echo "| Date (UTC) | Total Views | Unique Views | Total Clones | Unique Clones | Total Release Downloads |"
+              echo "| :--- | :---: | :---: | :---: | :---: | :---: |"
+            } > "$LOG_FILE"
           fi
 
           DATE_UTC=$(date -u +"%Y-%m-%d")
