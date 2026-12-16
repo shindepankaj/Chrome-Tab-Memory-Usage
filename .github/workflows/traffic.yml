@@ -21,6 +21,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
           REPO: ${{ github.repository }}
+          HAS_MAIL: ${{ secrets.MAIL_USERNAME != '' && secrets.MAIL_PASSWORD != '' && 'true' || 'false' }}
         run: |
           mkdir -p traffic-logs
           LOG_FILE="traffic-logs/history.md"
@@ -67,6 +68,7 @@ jobs:
             echo "total_clones=$TOTAL_CLONES"
             echo "unique_clones=$UNIQUE_CLONES"
             echo "total_downloads=$TOTAL_DOWNLOADS"
+            echo "mail_enabled=$HAS_MAIL"
             echo "breakdown<<EOF"
             echo "$RELEASE_BREAKDOWN"
             echo "EOF"
@@ -75,7 +77,7 @@ jobs:
       - name: Commit updated traffic log
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add traffic-logs/history.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(traffic): log daily stats for ${{ steps.stats.outputs.date_utc }}"
@@ -83,13 +85,10 @@ jobs:
           fi
 
       - name: Send daily email summary
-        if: env.MAIL_USERNAME != '' && env.MAIL_PASSWORD != ''
-        env:
-          MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
-          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+        if: steps.stats.outputs.mail_enabled == 'true'
         uses: dawidd6/action-send-mail@v6
         with:
-          server_address: https://gmail.com
+          server_address: smtp.gmail.com
           server_port: 465
           secure: true
           username: ${{ secrets.MAIL_USERNAME }}
